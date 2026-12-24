@@ -1,0 +1,23 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>表示確認（CastSign用）</title>
+<style>
+/* CastSignの表示領域を確かめるページ。9分割の線と、上段3面に収める枠を表示する */
+html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:sans-serif}
+#g{position:absolute;top:0;left:0;width:100%;height:100%}
+.c{position:absolute;box-sizing:border-box;border:4px solid #555;color:#888;display:flex;align-items:center;justify-content:center;font-weight:bold}
+#stage{position:absolute;left:0;top:0;width:3840px;height:720px;transform-origin:0 0}
+.z{position:absolute;top:0;width:1280px;height:720px;box-sizing:border-box;border:10px solid #F2B705;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:120px;font-weight:bold;background:#14213D}
+.z small{font-size:44px;margin-top:20px;color:#BFD8D5;text-align:center}
+</style></head><body>
+<div id="g"></div><div id="big" style="position:absolute;left:0;top:0;color:#fff;background:#C00;font-weight:bold;padding:4px 10px;z-index:5;white-space:nowrap"></div>
+<div id="stage"><div class="z" style="left:0">1<small id="info"></small></div><div class="z" style="left:1280px">2<small>上段の中央</small></div><div class="z" style="left:2560px">3<small>上段の右</small></div></div>
+<script>
+var stage=document.getElementById('stage'),g=document.getElementById('g');
+function fit(){var de=document.documentElement,W=de.clientWidth||window.innerWidth,H=de.clientHeight||window.innerHeight,sx=W/3840,sy=H/3/720;
+ stage.style.transform='scale('+sx+','+sy+')';stage.style.webkitTransform='scale('+sx+','+sy+')';
+ g.innerHTML='';for(var r=0;r<3;r++)for(var c=0;c<3;c++){var d=document.createElement('div');d.className='c';d.style.left=(c*W/3)+'px';d.style.top=(r*H/3)+'px';d.style.width=(W/3)+'px';d.style.height=(H/3)+'px';d.style.fontSize=Math.round(H/12)+'px';d.textContent=(r*3+c+1);g.appendChild(d)}
+ var vv=window.visualViewport,t='A '+window.innerWidth+'×'+window.innerHeight+'<br>B '+de.clientWidth+'×'+de.clientHeight+'<br>C '+screen.width+'×'+screen.height+'<br>D '+(window.outerWidth||0)+'×'+(window.outerHeight||0)+'<br>E '+(window.devicePixelRatio||1)+(vv?' / '+Math.round(vv.width)+'×'+Math.round(vv.height):'');
+ document.getElementById('info').innerHTML=t;
+ var b=document.getElementById('big');b.innerHTML=t.replace(/<br>/g,'　');b.style.fontSize=Math.max(14,Math.round(Math.min(W,H)/18))+'px';}
+window.addEventListener('resize',fit);fit();
+</script></body></html>

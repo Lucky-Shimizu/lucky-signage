@@ -1,0 +1,101 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>福岡市の天気（3画面用）</title>
+<meta name="description" content="3画面連結モニター用の福岡市の天気。今日の時間帯別の雨と気温、10日間の週間天気を、雨・雪の日を強調して表示します。">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* 3画面（3840×720、1面1280）の天気。データはページ下のJSONを書き換えるだけで更新できる */
+:root{--navy:#14213D;--light:#F7F6F1;--yellow:#F2B705;--rain:#3B82C4;--snow:#8FB8DE;--grey:#5B6475}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;overflow:hidden}
+body{font-family:'Zen Kaku Gothic New','Noto Sans JP',sans-serif;color:var(--navy)}
+body.idle{cursor:none}
+#stage{position:absolute;left:0;top:0;width:3840px;height:720px;transform-origin:0 0;overflow:hidden;background:var(--light)}
+.s{position:absolute;top:0;right:0;bottom:0;left:0;opacity:0;transition:opacity .7s}
+.s.on{opacity:1}
+.hd{position:absolute;left:50px;top:30px;right:50px;height:90px;display:flex;align-items:center;gap:30px}
+.hd h2{font-size:52px;font-weight:900}
+.hd .pub{font-size:26px;color:var(--grey)}
+.tag{position:absolute;right:50px;top:36px;font-size:26px;font-weight:700;color:var(--grey);text-align:right;line-height:1.4}
+.days{position:absolute;left:0;top:130px;width:3840px;height:560px;display:grid;grid-template-columns:repeat(3,1280px)}
+.zone{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;padding:0 50px}
+.day{background:#fff;border-radius:18px;border:2px solid #E2DED4;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:22px 10px 26px;text-align:center}
+.day.rain{background:#E6F0FA;border-color:var(--rain)}
+.day.snow{background:#EEF4FB;border-color:var(--snow)}
+.day.today{box-shadow:0 0 0 6px var(--yellow)}
+.d{font:700 46px/1 Montserrat,sans-serif}
+.d small{font-size:30px;margin-left:4px;font-family:'Zen Kaku Gothic New'}
+.sun0 .d small{color:#C0392B}.sat .d small{color:var(--rain)}
+.wt{font-size:34px;font-weight:700;line-height:1.25;min-height:86px;display:flex;align-items:center}
+.tp{font:700 44px/1 Montserrat,sans-serif}
+.tp .hi{color:#C8452D}.tp .lo{color:var(--rain);margin-left:14px}
+.pp{width:100%;padding:0 18px}
+.bar{height:16px;border-radius:8px;background:#E2DED4;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--rain)}
+.pl{font-size:30px;font-weight:700}
+.badge{font-size:26px;font-weight:900;color:#fff;background:var(--rain);border-radius:999px;padding:4px 18px}
+.snow .badge{background:#5A84B5}
+/* hourly */
+.hz{position:absolute;top:130px;width:1280px;height:560px;padding:0 50px}
+.hour{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;height:330px}
+.hcell{background:#fff;border-radius:16px;border:2px solid #E2DED4;display:flex;flex-direction:column;align-items:center;justify-content:space-around;padding:14px 6px}
+.hcell.wet{background:#E6F0FA;border-color:var(--rain)}
+.ht{font:700 40px/1 Montserrat,sans-serif}
+.hp{font-size:32px;font-weight:700}
+.hm{font-size:28px;color:var(--grey)}
+.msg{margin-top:28px;font-size:44px;font-weight:900;line-height:1.4}
+.msg b{color:var(--rain)}
+.dlabel{font-size:36px;font-weight:900;margin-bottom:18px}
+#bar{position:absolute;left:0;bottom:0;height:5px;width:0;background:var(--yellow);z-index:5}
+#hud{position:fixed;right:12px;bottom:12px;display:flex;gap:8px;z-index:9;transition:opacity .4s}
+body.idle #hud{opacity:0}
+#hud button{min-width:44px;min-height:40px;padding:0 12px;border:0;border-radius:8px;background:rgba(30,30,40,.65);color:#fff;font:600 14px sans-serif;cursor:pointer}
+svg.ic{width:120px;height:96px}
+</style><style id="theme">#stage{background:linear-gradient(180deg,#D7EBFA,#F7FBFF 60%)}.day{border-radius:28px}.s.on .day{animation:drop .7s both}.s.on .zone:nth-child(1) .day:nth-child(1){animation-delay:0.00s}.s.on .zone:nth-child(1) .day:nth-child(2){animation-delay:0.12s}.s.on .zone:nth-child(1) .day:nth-child(3){animation-delay:0.24s}.s.on .zone:nth-child(2) .day:nth-child(1){animation-delay:0.36s}.s.on .zone:nth-child(2) .day:nth-child(2){animation-delay:0.48s}.s.on .zone:nth-child(2) .day:nth-child(3){animation-delay:0.60s}.s.on .zone:nth-child(3) .day:nth-child(1){animation-delay:0.72s}.s.on .zone:nth-child(3) .day:nth-child(2){animation-delay:0.84s}.s.on .zone:nth-child(3) .day:nth-child(3){animation-delay:0.96s}.s.on .hcell{animation:drop .6s both}@keyframes drop{from{opacity:0;transform:translateY(-40px)}to{opacity:1;transform:none}}@media (prefers-reduced-motion:reduce){.s.on .day,.s.on .hcell{animation:none}}</style></head><body class="idle">
+<div id="stage"><div id="bar"></div></div>
+<div id="hud"><a id="back" href="../index.html" style="display:flex;align-items:center;min-height:40px;padding:0 14px;border-radius:8px;background:rgba(30,30,40,.65);color:#fff;font:600 14px sans-serif;text-decoration:none">← 一覧へ戻る</a><button id="prev">◀</button><button id="next">▶</button><button id="fs">全画面</button></div>
+<script type="application/json" id="data">
+{"pub": "tenki.jp 12月23日17時発表", "pub2": "tenki.jp 12月23日11時発表", "today": {"label": "今日 12月24日（木）", "hours": [{"t": "3時", "w": "晴", "p": 10, "mm": 0, "c": 9}, {"t": "6時", "w": "晴", "p": 0, "mm": 0, "c": 8}, {"t": "9時", "w": "晴", "p": 0, "mm": 0, "c": 11}, {"t": "12時", "w": "晴", "p": 20, "mm": 0, "c": 15}, {"t": "15時", "w": "曇", "p": 30, "mm": 0, "c": 14}, {"t": "18時", "w": "曇", "p": 30, "mm": 0, "c": 13}, {"t": "21時", "w": "曇", "p": 40, "mm": 0, "c": 12}, {"t": "24時", "w": "雨", "p": 70, "mm": 0.5, "c": 10}], "msg": "日中は晴れ。<br>夜遅くから<b>雨</b>の予報。<br>イブの帰り道と<br>雨が重なります。"}, "week": [{"date": "2026-12-24", "w": "晴のち雨", "hi": 16, "lo": 8, "p": 60}, {"date": "2026-12-25", "w": "雨のち曇", "hi": 13, "lo": 10, "p": 90}, {"date": "2026-12-26", "w": "曇", "hi": 5, "lo": 3, "p": 40}, {"date": "2026-12-27", "w": "雪のち曇", "hi": 5, "lo": 2, "p": 70}, {"date": "2026-12-28", "w": "雨のち曇", "hi": 10, "lo": 4, "p": 70}, {"date": "2026-12-29", "w": "曇", "hi": 11, "lo": 8, "p": 40}, {"date": "2026-12-30", "w": "曇", "hi": 11, "lo": 7, "p": 30}, {"date": "2026-12-31", "w": "曇", "hi": 11, "lo": 7, "p": 40}, {"date": "2027-01-01", "w": "曇", "hi": 8, "lo": 5, "p": 40, "hol": 1}]}
+</script>
+<script>
+(function(){
+var D=JSON.parse(document.getElementById('data').textContent),stage=document.getElementById('stage'),bar=document.getElementById('bar');
+var WD=['日','月','火','水','木','金','土'];
+function ic(t){var k=/雪/.test(t)?'snow':/雨/.test(t)?'rain':/曇/.test(t)?(/晴/.test(t)?'pc':'cloud'):'sun';
+ var cloud='<path d="M30 70h62a18 18 0 0 0 0-36 26 26 0 0 0-50-6 20 20 0 0 0-12 42z" fill="#AEB6C2"/>';
+ var sun='<circle cx="%x" cy="%y" r="%r" fill="#F2B705"/>';
+ if(k==='sun')return '<svg class="ic" viewBox="0 0 120 96"><circle cx="60" cy="48" r="24" fill="#F2B705"/>'+[0,45,90,135,180,225,270,315].map(function(a){var r=a*Math.PI/180;return '<line x1="'+(60+34*Math.cos(r))+'" y1="'+(48+34*Math.sin(r))+'" x2="'+(60+44*Math.cos(r))+'" y2="'+(48+44*Math.sin(r))+'" stroke="#F2B705" stroke-width="6" stroke-linecap="round"/>'}).join('')+'</svg>';
+ if(k==='pc')return '<svg class="ic" viewBox="0 0 120 96"><circle cx="44" cy="36" r="20" fill="#F2B705"/>'+cloud.replace('#AEB6C2','#C3CAD4')+'</svg>';
+ if(k==='cloud')return '<svg class="ic" viewBox="0 0 120 96">'+cloud+'</svg>';
+ if(k==='rain')return '<svg class="ic" viewBox="0 0 120 96">'+cloud.replace('#AEB6C2','#8E98A8')+'<g stroke="#3B82C4" stroke-width="6" stroke-linecap="round"><line x1="44" y1="78" x2="38" y2="92"/><line x1="64" y1="78" x2="58" y2="92"/><line x1="84" y1="78" x2="78" y2="92"/></g></svg>';
+ return '<svg class="ic" viewBox="0 0 120 96">'+cloud.replace('#AEB6C2','#9AA6B8')+'<g fill="#5A84B5"><circle cx="42" cy="84" r="6"/><circle cx="62" cy="88" r="6"/><circle cx="82" cy="84" r="6"/></g></svg>';}
+function el(h){var d=document.createElement('div');d.innerHTML=h;return d.firstChild}
+var S=[];
+// slide 1: today hourly
+(function(){var s=el('<section class="s" data-t="'+(D.sec1||15000)+'"></section>');
+ s.appendChild(el('<div class="hd"><h2>'+D.today.label+'の雨と気温</h2><span class="pub">'+D.pub+'</span></div>'));
+ s.appendChild(el('<p class="tag">福岡市の天気</p>'));
+ var hs=D.today.hours,per=4;
+ [0,1].forEach(function(z){var w=el('<div class="hz" style="left:'+(z*1280)+'px"></div>');w.appendChild(el('<p class="dlabel">'+(z?'昼〜夜':'夜中〜朝')+'</p>'));var g=el('<div class="hour"></div>');
+  hs.slice(z*per,(z+1)*per).forEach(function(h){var wet=h.p>=40||h.mm>0;g.appendChild(el('<div class="hcell'+(wet?' wet':'')+'"><p class="ht">'+h.t+'</p>'+ic(h.w)+'<p class="hp" style="color:'+(wet?'#3B82C4':'#14213D')+'">'+(h.p==null?'—':h.p+'%')+'</p><p class="hm">'+h.c+'℃</p></div>'))});
+  w.appendChild(g);s.appendChild(w)});
+ var m=el('<div class="hz" style="left:2560px;display:flex;flex-direction:column;justify-content:center"></div>');m.appendChild(el('<p class="dlabel" style="color:#5B6475">今日のポイント</p>'));m.appendChild(el('<p class="msg">'+D.today.msg+'</p>'));s.appendChild(m);S.push(s)})();
+// slide 2: 9 days
+(function(){var s=el('<section class="s" data-t="'+(D.sec2||18000)+'"></section>');
+ s.appendChild(el('<div class="hd"><h2>週間天気（福岡市）</h2><span class="pub">'+D.pub2+'</span></div>'));
+ var g=el('<div class="days"></div>');
+ [0,1,2].forEach(function(z){var zn=el('<div class="zone"></div>');D.week.slice(z*3,z*3+3).forEach(function(d,i){var dt=new Date(d.date+'T00:00:00+09:00'),w=dt.getUTCDay?new Date(d.date).getDay():0;var cls=/雪/.test(d.w)?'snow':(/雨/.test(d.w)||d.p>=60)?'rain':'';if(z===0&&i===0)cls+=' today';var wk=WD[w];
+  zn.appendChild(el('<div class="day '+cls+(w===0?' sun0':w===6?' sat':'')+'"><p class="d">'+(+d.date.slice(5,7))+'/'+(+d.date.slice(8))+'<small>('+wk+')'+(d.hol?'・祝':'')+'</small></p>'+ic(d.w)+'<p class="wt">'+d.w+'</p><p class="tp"><span class="hi">'+d.hi+'°</span><span class="lo">'+d.lo+'°</span></p><div class="pp"><p class="pl">雨 '+d.p+'%</p><div class="bar"><i style="width:'+d.p+'%"></i></div></div>'+(cls.indexOf('snow')>=0?'<span class="badge">雪に注意</span>':cls.indexOf('rain')>=0?'<span class="badge">雨の日</span>':'<span class="badge" style="visibility:hidden">-</span>')+'</div>'))});g.appendChild(zn)});
+ s.appendChild(g);S.push(s)})();
+S.forEach(function(s){stage.insertBefore(s,bar)});
+var center=/[?&]center=1/.test(location.search);
+function fit(){var de=document.documentElement,W=de.clientWidth||window.innerWidth,H=de.clientHeight||window.innerHeight,sx,sy;if(/[?&]fit=keep/.test(location.search)){sx=sy=Math.min(W/3840,H/720)}else{sx=W/3840;sy=H/3/720}stage.style.left='0';stage.style.top='0';stage.style.transform='scale('+sx+','+sy+')';stage.style.webkitTransform='scale('+sx+','+sy+')'}
+addEventListener('resize',fit);fit();
+var i=0,timer,t0,dur,raf;
+function sched(){clearTimeout(timer);cancelAnimationFrame(raf);dur=+S[i].dataset.t;t0=Date.now();(function pr(){var p=Math.min(1,(Date.now()-t0)/dur);bar.style.width=p*100+'%';if(p<1)raf=requestAnimationFrame(pr)})();timer=setTimeout(function(){show(i+1)},dur)}
+function show(n){i=(n+S.length)%S.length;S.forEach(function(s,k){s.classList.toggle('on',k===i)});sched()}
+document.getElementById('prev').onclick=function(){show(i-1)};document.getElementById('next').onclick=function(){show(i+1)};
+document.getElementById('fs').onclick=function(){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};
+var idle;addEventListener('mousemove',function(){document.body.classList.remove('idle');clearTimeout(idle);idle=setTimeout(function(){document.body.classList.add('idle')},2500)});
+show(0);
+})();
+</script></body></html>

@@ -1,0 +1,167 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>今日の接客ワード（3画面用）</title>
+<meta name="description" content="3画面連結モニター（48:9）用の「本日の情報共有」。1画面用ページと同じ内容を、カード1枚を1画面に割り当てて表示し、文字が画面の継ぎ目にかからないように並べ替えます。">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Noto+Sans+KR:wght@500;700&family=Noto+Sans+SC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* 3画面（3840×720、1面1280）用。元の1画面スライドの中身を読み取り、各面に振り分けて表示する。 */
+:root{--navy:#14213D;--light:#F7F6F1;--yellow:#F2B705;--grey:#4A5568;--soft:#BFD8D5;--hot:#C75B12}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;overflow:hidden}
+body{font-family:'Zen Kaku Gothic New','Noto Sans KR','Noto Sans SC','Yu Gothic UI','Yu Gothic','Hiragino Sans','Noto Sans JP','Noto Sans CJK JP',sans-serif;color:var(--navy)}
+body.idle{cursor:none}
+#stage{position:absolute;left:0;top:0;width:3840px;height:720px;transform-origin:0 0;overflow:hidden;background:var(--light)}
+.s{position:absolute;top:0;right:0;bottom:0;left:0;display:grid;grid-template-columns:repeat(3,1280px);opacity:0;transition:opacity .7s;background:var(--light)}
+.s.on{opacity:1}
+.s.dark{background:var(--navy)}.s.accent{background:var(--yellow)}
+.z{position:relative;display:flex;flex-direction:column;padding:30px 50px 34px;min-height:0}
+.hd{height:118px;flex:none;display:flex;align-items:center}
+.h2{font-size:46px;font-weight:900;line-height:1.22}
+.dark .h2,.dark .tagline{color:var(--light)}
+.tagline{margin-left:auto;font-size:26px;font-weight:700;color:var(--grey);text-align:right;line-height:1.4}
+.dark .tagline{color:var(--soft)}
+.body{flex:1;display:flex;flex-direction:column;gap:18px;min-height:0}
+.card{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px;background:var(--navy);padding:34px 44px;border-radius:16px;min-height:0;overflow:hidden}
+.card .venue{font-size:36px;font-weight:700;color:var(--yellow)}
+.card h3{font-size:58px;font-weight:900;color:var(--light);line-height:1.2}
+.card .time{font-size:40px;font-weight:700;color:var(--light);line-height:1.35}
+.card .note{font-size:31px;font-weight:500;line-height:1.5;color:var(--light)}
+.card.light{background:#fff;border:2px solid #D9D6CC}.card.yellow{background:var(--yellow)}
+.card.light h3,.card.yellow h3,.card.light .time,.card.yellow .time,.card.yellow .note,.card.light .venue,.card.yellow .venue{color:var(--navy)}
+.card.light .note{color:var(--grey)}
+.dark .card.light{border:0}
+.src{flex:none;margin-top:12px;font-size:21px;line-height:1.4;color:var(--grey)}
+.dark .src{color:var(--soft)}
+.big{font-size:72px;font-weight:900;line-height:1.25}
+.dark .big{color:var(--light)}
+/* cover */
+.eyebrow{font-size:44px;font-weight:700;color:var(--yellow)}
+.title{font-size:118px;font-weight:900;line-height:1.1;color:var(--light);margin-top:18px}
+.upd{font-size:26px;color:var(--soft);margin-top:28px}
+.bul{font-size:46px;font-weight:700;line-height:1.45;color:var(--light);padding-left:1em;text-indent:-1em;margin:10px 0}
+.bul small{display:block;font-size:36px;font-weight:500;color:var(--soft);text-indent:0}
+/* steps */
+.step{flex:1;display:flex;flex-direction:column;justify-content:center;gap:10px;background:var(--light);border-radius:16px;padding:24px 40px}
+.step .when{font-size:50px;font-weight:900}
+.step .what{font-size:34px;font-weight:700;line-height:1.4}
+/* chart */
+.callout{font-size:40px;font-weight:900;line-height:1.35;margin:8px 0}
+.rl{display:flex;align-items:center;gap:18px;font-size:31px;font-weight:700;margin:10px 0}
+.rl i{flex:none;width:60px;height:18px;border-radius:4px;background:var(--hot)}
+.note2{font-size:22px;line-height:1.45;color:var(--grey);margin-top:auto}
+.chartbox{position:absolute;left:0;top:0}
+.ax{position:absolute;width:100px;margin-left:-50px;text-align:center;font-size:26px;color:var(--grey)}
+/* kpi */
+.kpi{flex:1;background:var(--navy);border-radius:14px;padding:8px 30px;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.kpi .num{font-size:50px;font-weight:900;color:var(--yellow);line-height:1.05}.kpi .num small{font-size:36px}
+.kpi .lbl{font-size:28px;font-weight:700;color:var(--light)}
+.kpi .sub{font-size:22px;line-height:1.3;color:var(--soft)}
+.kpi.light{background:#fff;border:2px solid #D9D6CC}.kpi.light .num{color:var(--hot)}.kpi.light .lbl{color:var(--navy)}.kpi.light .sub{color:var(--grey)}
+.mini{position:relative;flex:1;min-height:0}
+.mini .minichart{position:absolute;left:0;top:0;transform-origin:0 0;width:760px;height:660px;background:#fff;border:2px solid #D9D6CC;border-radius:16px;overflow:hidden}
+.minichart .cap{position:absolute;left:40px;top:28px;font-size:30px;font-weight:700}
+.minichart .val{position:absolute;width:140px;text-align:center;font-size:30px;font-weight:900}
+.minichart .day{position:absolute;width:140px;text-align:center;font-size:28px;color:var(--grey)}
+#bar{position:absolute;left:0;bottom:0;height:5px;width:0;background:var(--yellow);z-index:5}
+#stale{display:none;position:absolute;left:1280px;width:1280px;top:0;z-index:6;background:#C75B12;color:#fff;font:700 28px/1.4 sans-serif;text-align:center;padding:10px 20px}
+#hud{position:fixed;right:12px;bottom:12px;display:flex;gap:8px;z-index:9;transition:opacity .4s}
+body.idle #hud{opacity:0}
+#hud button{min-width:44px;min-height:40px;padding:0 12px;border:0;border-radius:8px;background:rgba(30,30,40,.65);color:#fff;font:600 14px sans-serif;cursor:pointer}
+</style><style id="theme">:root{--navy:#0E4D64;--light:#EEF6F7;--yellow:#FF6B5A;--soft:#A8D5DE;--grey:#41606A}.card .time small{font-size:30px;font-weight:500;opacity:.9}.card{border-left:14px dashed rgba(255,255,255,.28);border-radius:10px}.card.yellow{border-left-color:rgba(14,77,100,.35)}.s.on .z{animation:fromR .7s cubic-bezier(.2,.8,.2,1) both}.s.on .z:nth-child(2){animation-delay:.3s}.s.on .z:nth-child(3){animation-delay:calc(.3s * 2)}
+@keyframes up{from{opacity:0;transform:translateY(60px)}to{opacity:1;transform:none}}
+@keyframes fromR{from{opacity:0;transform:translateX(120px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+@keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.s.on .z{animation:none!important}}</style></head><body>
+<div id="stage"><div id="stale"></div><div id="bar"></div></div>
+<div id="hud"><a id="back" href="../index.html" style="display:flex;align-items:center;min-height:40px;padding:0 14px;border-radius:8px;background:rgba(30,30,40,.65);color:#fff;font:600 14px sans-serif;text-decoration:none">← 一覧へ戻る</a><button id="prev">◀</button><button id="auto">自動送り：ON</button><button id="next">▶</button><button id="fs">全画面</button></div>
+<template id="src">
+<!--SLIDES_START-->
+<section class="slide dark cover" data-sec="8"><p class="eyebrow">外国のお客様へ</p><h1 class="title">今日の接客ワード</h1><p class="lead">・毎日かわる3つのフレーズ<br>・英語・韓国語・中国語。カタカナの読みを参考に<br>・ゆっくり、はっきり伝えましょう</p></section><section class="slide " data-sec="20" data-day="0"><h2>今日のテーマ：乗ったとき</h2><div class="cards"><div class="card yellow"><p class="venue">行き先を聞く</p><h3>どちらまで<br>ですか？</h3><p class="time">Where to?<br><small>（ウェア トゥー？）</small></p><p class="note">韓　어디로 가세요?（オディロ カセヨ）<br>中　您去哪里？（ニン チュイ ナーリ）</p></div><div class="card "><p class="venue">住所を見せてもらう</p><h3>住所か地図を<br>見せてください</h3><p class="time">Address or map, please.<br><small>（アドレス オア マップ プリーズ）</small></p><p class="note">韓　주소 보여 주세요（チュソ ポヨ ジュセヨ）<br>中　请给我看地址。（チン ゲイウォ カン ディージー）</p></div><div class="card "><p class="venue">シートベルト</p><h3>シートベルトを<br>お締めください</h3><p class="time">Seat belt, please.<br><small>（シートベルト プリーズ）</small></p><p class="note">韓　안전벨트 매 주세요（アンジョンベルトゥ メ ジュセヨ）<br>中　请系好安全带。（チン ジーハオ アンチュエンダイ）</p></div></div></section><section class="slide " data-sec="20" data-day="1"><h2>今日のテーマ：お荷物</h2><div class="cards"><div class="card yellow"><p class="venue">トランク</p><h3>お荷物は<br>トランクへ？</h3><p class="time">Luggage in the trunk?<br><small>（ラゲッジ イン ザ トランク？）</small></p><p class="note">韓　짐은 트렁크에 넣을까요?（チムン トゥロンクエ ノウルッカヨ）<br>中　行李放后备箱吗？（シンリ ファン ホウベイシャン マ）</p></div><div class="card "><p class="venue">手伝う</p><h3>お手伝い<br>します</h3><p class="time">Let me help you.<br><small>（レット ミー ヘルプ ユー）</small></p><p class="note">韓　도와드릴게요（トワドゥリルケヨ）<br>中　我来帮您。（ウォ ライ バン ニン）</p></div><div class="card "><p class="venue">足元</p><h3>足元に<br>お気をつけください</h3><p class="time">Watch your step.<br><small>（ウォッチ ユア ステップ）</small></p><p class="note">韓　발밑 조심하세요（パルミッ チョシマセヨ）<br>中　请小心脚下。（チン シャオシン ジャオシア）</p></div></div></section><section class="slide " data-sec="20" data-day="2"><h2>今日のテーマ：走行中</h2><div class="cards"><div class="card yellow"><p class="venue">渋滞</p><h3>少し時間が<br>かかります</h3><p class="time">There is some traffic.<br><small>（ゼア イズ サム トラフィック）</small></p><p class="note">韓　길이 좀 막혀요（キリ チョム マッキョヨ）<br>中　有点堵车。（ヨウディエン ドゥーチャー）</p></div><div class="card "><p class="venue">所要時間</p><h3>約15分です</h3><p class="time">About fifteen minutes.<br><small>（アバウト フィフティーン ミニッツ）</small></p><p class="note">韓　15분 정도 걸려요（シボブン チョンド コルリョヨ）<br>中　大约十五分钟。（ダーユエ シーウー フェンジョン）</p></div><div class="card "><p class="venue">高速道路</p><h3>高速道路を<br>使いますか？</h3><p class="time">Take the expressway?<br><small>（テイク ジ エクスプレスウェイ？）</small></p><p class="note">韓　고속도로로 갈까요?（コソクトロロ カルッカヨ）<br>中　走高速吗？（ゾウ ガオスー マ）</p></div></div></section><section class="slide " data-sec="20" data-day="3"><h2>今日のテーマ：空港へ</h2><div class="cards"><div class="card yellow"><p class="venue">ターミナル</p><h3>国際線ですか？<br>国内線ですか？</h3><p class="time">International or domestic?<br><small>（インターナショナル オア ドメスティック？）</small></p><p class="note">韓　국제선이세요? 국내선이세요?（クッチェソニセヨ クンネソニセヨ）<br>中　国际航线还是国内航线？（グオジー ハンシエン ハイシー グオネイ ハンシエン）</p></div><div class="card "><p class="venue">出発時刻</p><h3>何時の便<br>ですか？</h3><p class="time">What time is your flight?<br><small>（ワット タイム イズ ユア フライト？）</small></p><p class="note">韓　몇 시 비행기예요?（ミョッシ ピヘンギエヨ）<br>中　几点的飞机？（ジーディエン ダ フェイジー）</p></div><div class="card "><p class="venue">安心</p><h3>間に合います</h3><p class="time">We will make it.<br><small>（ウィー ウィル メイク イット）</small></p><p class="note">韓　늦지 않아요（ヌッチ アナヨ）<br>中　来得及。（ライダジー）</p></div></div></section><section class="slide " data-sec="20" data-day="4"><h2>今日のテーマ：着いたとき</h2><div class="cards"><div class="card yellow"><p class="venue">到着</p><h3>到着しました</h3><p class="time">We have arrived.<br><small>（ウィー ハヴ アライヴド）</small></p><p class="note">韓　도착했습니다（トチャケッスムニダ）<br>中　到了。（ダオ ラ）</p></div><div class="card "><p class="venue">止める場所</p><h3>ここで<br>よろしいですか？</h3><p class="time">Is here OK?<br><small>（イズ ヒア オーケー？）</small></p><p class="note">韓　여기서 괜찮으세요?（ヨギソ クェンチャヌセヨ）<br>中　停这里可以吗？（ティン ジャーリ クーイー マ）</p></div><div class="card "><p class="venue">右側</p><h3>右側に<br>止めます</h3><p class="time">I'll stop on the right.<br><small>（アイル ストップ オン ザ ライト）</small></p><p class="note">韓　오른쪽에 세울게요（オルンチョゲ セウルケヨ）<br>中　我停在右边。（ウォ ティンザイ ヨウビエン）</p></div></div></section><section class="slide " data-sec="20" data-day="5"><h2>今日のテーマ：お支払い</h2><div class="cards"><div class="card yellow"><p class="venue">料金</p><h3>料金は<br>〇〇円です</h3><p class="time">The fare is ___ yen.<br><small>（ザ フェア イズ ___ イェン）</small></p><p class="note">韓　요금은 ___엔입니다（ヨグムン ___エニムニダ）<br>中　车费是___日元。（チャーフェイ シー ___ リーユエン）</p></div><div class="card "><p class="venue">カード</p><h3>カードも<br>使えます</h3><p class="time">You can pay by card.<br><small>（ユー キャン ペイ バイ カード）</small></p><p class="note">韓　카드도 됩니다（カドゥド テムニダ）<br>中　可以刷卡。（クーイー シュアカー）</p></div><div class="card "><p class="venue">領収書</p><h3>領収書は<br>いりますか？</h3><p class="time">Receipt?<br><small>（レシート？）</small></p><p class="note">韓　영수증 필요하세요?（ヨンスジュン ピリョハセヨ）<br>中　需要收据吗？（シューヤオ ショウジュー マ）</p></div></div></section><section class="slide " data-sec="20" data-day="6"><h2>今日のテーマ：降りるとき</h2><div class="cards"><div class="card yellow"><p class="venue">忘れ物</p><h3>お忘れ物に<br>ご注意ください</h3><p class="time">Please take your belongings.<br><small>（プリーズ テイク ユア ビロンギングス）</small></p><p class="note">韓　두고 내리는 물건 없으세요?（トゥゴ ネリヌン ムルゴン オプスセヨ）<br>中　请带好随身物品。（チン ダイハオ スイシェン ウーピン）</p></div><div class="card "><p class="venue">ドア</p><h3>ドアに<br>お気をつけください</h3><p class="time">Mind the door.<br><small>（マインド ザ ドア）</small></p><p class="note">韓　문 조심하세요（ムン チョシマセヨ）<br>中　小心车门。（シャオシン チャーメン）</p></div><div class="card "><p class="venue">お礼</p><h3>ありがとう<br>ございました</h3><p class="time">Thank you!<br><small>（サンキュー）</small></p><p class="note">韓　감사합니다（カムサハムニダ）<br>中　谢谢。（シエシエ）</p></div></div></section><section class="slide " data-sec="20" data-day="7"><h2>今日のテーマ：天気の話</h2><div class="cards"><div class="card yellow"><p class="venue">雨</p><h3>雨ですね</h3><p class="time">It's raining.<br><small>（イッツ レイニング）</small></p><p class="note">韓　비가 오네요（ピガ オネヨ）<br>中　下雨了。（シアユー ラ）</p></div><div class="card "><p class="venue">傘</p><h3>傘を<br>お忘れなく</h3><p class="time">Don't forget your umbrella.<br><small>（ドント フォゲット ユア アンブレラ）</small></p><p class="note">韓　우산 잊지 마세요（ウサン イッチ マセヨ）<br>中　别忘了雨伞。（ビエ ワンラ ユーサン）</p></div><div class="card "><p class="venue">車内の温度</p><h3>車内の温度は<br>大丈夫ですか？</h3><p class="time">Is the temperature OK?<br><small>（イズ ザ テンパラチャー オーケー？）</small></p><p class="note">韓　온도 괜찮으세요?（オンド クェンチャヌセヨ）<br>中　温度可以吗？（ウェンドゥ クーイー マ）</p></div></div></section><section class="slide " data-sec="20" data-day="8"><h2>今日のテーマ：聞き取れないとき</h2><div class="cards"><div class="card yellow"><p class="venue">もう一度</p><h3>もう一度<br>お願いします</h3><p class="time">Once more, please.<br><small>（ワンス モア プリーズ）</small></p><p class="note">韓　한 번 더 말씀해 주세요（ハンボン ト マルスメ ジュセヨ）<br>中　请再说一遍。（チン ザイ シュオ イービエン）</p></div><div class="card "><p class="venue">ゆっくり</p><h3>ゆっくり<br>お願いします</h3><p class="time">Slowly, please.<br><small>（スロウリー プリーズ）</small></p><p class="note">韓　천천히 말씀해 주세요（チョンチョニ マルスメ ジュセヨ）<br>中　请慢一点说。（チン マン イーディエン シュオ）</p></div><div class="card "><p class="venue">書いてもらう</p><h3>ここに<br>書いてください</h3><p class="time">Please write it here.<br><small>（プリーズ ライト イット ヒア）</small></p><p class="note">韓　여기에 써 주세요（ヨギエ ッソ ジュセヨ）<br>中　请写在这里。（チン シエ ザイ ジャーリ）</p></div></div></section><section class="slide " data-sec="20" data-day="9"><h2>今日のテーマ：道の確認</h2><div class="cards"><div class="card yellow"><p class="venue">道</p><h3>この道で<br>よろしいですか？</h3><p class="time">Is this way OK?<br><small>（イズ ディス ウェイ オーケー？）</small></p><p class="note">韓　이 길로 가도 될까요?（イ キルロ カド テルッカヨ）<br>中　走这条路可以吗？（ゾウ ジャーティアオ ルー クーイー マ）</p></div><div class="card "><p class="venue">曲がる</p><h3>次の信号を<br>右ですか？</h3><p class="time">Right at the next light?<br><small>（ライト アット ザ ネクスト ライト？）</small></p><p class="note">韓　다음 신호에서 오른쪽이요?（タウム シノエソ オルンチョギヨ）<br>中　下个红绿灯右转吗？（シアガ ホンリュードン ヨウジュアン マ）</p></div><div class="card "><p class="venue">近くまで</p><h3>近くまで<br>行きます</h3><p class="time">I'll go as close as I can.<br><small>（アイル ゴー アズ クロース アズ アイ キャン）</small></p><p class="note">韓　가까운 곳까지 갈게요（カッカウン コッカジ カルケヨ）<br>中　我尽量开近一点。（ウォ ジンリャン カイ ジン イーディエン）</p></div></div></section><section class="slide " data-sec="20" data-day="10"><h2>今日のテーマ：ホテル・駅</h2><div class="cards"><div class="card yellow"><p class="venue">駅</p><h3>博多駅ですね</h3><p class="time">Hakata Station, right?<br><small>（ハカタ ステーション ライト？）</small></p><p class="note">韓　하카타역이죠?（ハカタヨギジョ）<br>中　是博多站吧？（シー ボードゥオ ジャン バ）</p></div><div class="card "><p class="venue">ホテル</p><h3>ホテルの<br>名前は？</h3><p class="time">Hotel name?<br><small>（ホテル ネーム？）</small></p><p class="note">韓　호텔 이름이 뭐예요?（ホテル イルミ ムォエヨ）<br>中　酒店叫什么名字？（ジウディエン ジャオ シェンマ ミンズ）</p></div><div class="card "><p class="venue">入口</p><h3>入口の前に<br>止めます</h3><p class="time">I'll stop at the entrance.<br><small>（アイル ストップ アット ジ エントランス）</small></p><p class="note">韓　입구 앞에 세울게요（イック アペ セウルケヨ）<br>中　我停在门口。（ウォ ティンザイ メンコウ）</p></div></div></section><section class="slide " data-sec="20" data-day="11"><h2>今日のテーマ：あいさつ</h2><div class="cards"><div class="card yellow"><p class="venue">昼</p><h3>こんにちは</h3><p class="time">Hello.<br><small>（ハロー）</small></p><p class="note">韓　안녕하세요（アンニョンハセヨ）<br>中　你好。（ニーハオ）</p></div><div class="card "><p class="venue">夜</p><h3>こんばんは</h3><p class="time">Good evening.<br><small>（グッド イブニング）</small></p><p class="note">韓　안녕하세요（アンニョンハセヨ）<br>中　晚上好。（ワンシャン ハオ）</p></div><div class="card "><p class="venue">見送り</p><h3>よい旅を</h3><p class="time">Have a nice trip!<br><small>（ハヴ ア ナイス トリップ）</small></p><p class="note">韓　좋은 여행 되세요（チョウン ヨヘン テセヨ）<br>中　旅途愉快。（リュートゥー ユークァイ）</p></div></div></section><section class="slide " data-sec="20" data-day="12"><h2>今日のテーマ：待つとき</h2><div class="cards"><div class="card yellow"><p class="venue">お待ちください</p><h3>少々<br>お待ちください</h3><p class="time">One moment, please.<br><small>（ワン モーメント プリーズ）</small></p><p class="note">韓　잠시만 기다려 주세요（チャムシマン キダリョ ジュセヨ）<br>中　请稍等。（チン シャオドン）</p></div><div class="card "><p class="venue">待機</p><h3>ここで<br>待ちますか？</h3><p class="time">Shall I wait here?<br><small>（シャル アイ ウェイト ヒア？）</small></p><p class="note">韓　여기서 기다릴까요?（ヨギソ キダリルッカヨ）<br>中　我在这里等吗？（ウォ ザイ ジャーリ ドン マ）</p></div><div class="card "><p class="venue">メーター</p><h3>メーターは<br>動いています</h3><p class="time">The meter is running.<br><small>（ザ ミーター イズ ランニング）</small></p><p class="note">韓　미터기가 계속 올라가요（ミトギガ ケソク オルラガヨ）<br>中　计价器在计费。（ジージアチー ザイ ジーフェイ）</p></div></div></section><section class="slide " data-sec="20" data-day="13"><h2>今日のテーマ：体調が悪そうなとき</h2><div class="cards"><div class="card yellow"><p class="venue">声かけ</p><h3>大丈夫ですか？</h3><p class="time">Are you OK?<br><small>（アー ユー オーケー？）</small></p><p class="note">韓　괜찮으세요?（クェンチャヌセヨ）<br>中　您没事吧？（ニン メイシー バ）</p></div><div class="card "><p class="venue">窓</p><h3>窓を<br>開けますか？</h3><p class="time">Open the window?<br><small>（オープン ザ ウィンドウ？）</small></p><p class="note">韓　창문 열까요?（チャンムン ヨルッカヨ）<br>中　要开窗吗？（ヤオ カイ チュアン マ）</p></div><div class="card "><p class="venue">病院</p><h3>病院へ<br>行きますか？</h3><p class="time">To a hospital?<br><small>（トゥ ア ホスピタル？）</small></p><p class="note">韓　병원에 갈까요?（ピョンウォネ カルッカヨ）<br>中　去医院吗？（チュイ イーユエン マ）</p></div></div></section>
+<!--SLIDES_END-->
+</template>
+<script>
+var CONTENT_DATE='2099-12-31';
+(function(){
+var stage=document.getElementById('stage'),tpl=document.getElementById('src').content;
+var SRC=[].slice.call(tpl.querySelectorAll('section.slide'));(function(){var N=14,d=Math.floor((Date.now()+9*3600e3)/864e5)%N;SRC=SRC.filter(function(s){var a=s.getAttribute('data-day');return a==null||+a===d})})();
+var dateTxt=(tpl.querySelector('.cover .title')||{}).textContent||'';
+function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e}
+function zones(s){var z=[el('div','z'),el('div','z'),el('div','z')];z.forEach(function(x){s.appendChild(x)});return z}
+function header(z,h2,small){var hd=el('div','hd');if(h2){var h=el('p','h2',h2);if(small)h.style.fontSize=small+'px';hd.appendChild(h)}z.appendChild(hd);return hd}
+function tag(z){var hd=el('div','hd');hd.appendChild(el('p','tagline','外国のお客様へ<br>今日の接客ワード'));z.appendChild(hd)}
+function body(z){var b=el('div','body');z.appendChild(b);return b}
+function q(s,sel){return s.querySelector(sel)}
+function qa(s,sel){return [].slice.call(s.querySelectorAll(sel))}
+function build(src){
+ var s=el('section','s');['dark','accent'].forEach(function(c){if(src.classList.contains(c))s.classList.add(c)});
+ s.dataset.t=(parseFloat(src.getAttribute('data-sec'))||15)*1000;
+ var z=zones(s),h2=q(src,'h2'),H=h2?h2.innerHTML:'',srcLine=q(src,'.source');
+ if(src.classList.contains('cover')){
+   s.classList.add('dark');
+   z[0].style.justifyContent='center';
+   z[0].appendChild(el('p','eyebrow',(q(src,'.eyebrow')||{}).innerHTML||''));
+   z[0].appendChild(el('p','title',(q(src,'.title')||{}).innerHTML||''));
+   var up=qa(src,'p').filter(function(p){return /更新日/.test(p.textContent)})[0];if(up)z[0].appendChild(el('p','upd',up.textContent));
+   var lines=((q(src,'.lead')||{}).innerHTML||'').split(/<br\s*\/?>/i),items=[];
+   lines.forEach(function(l){l=l.trim();if(!l)return;if(/^[　\s]/.test(l.replace(/^&nbsp;/,'　'))||(!/^・/.test(l)&&items.length)){items[items.length-1].sub.push(l.replace(/^[　\s]+/,''))}else items.push({t:l,sub:[]})});
+   var half=Math.ceil(items.length/2);
+   [z[1],z[2]].forEach(function(zz,k){zz.style.justifyContent='center';items.slice(k*half,(k+1)*half).forEach(function(it){var p=el('p','bul',it.t+(it.sub.length?'<small>'+it.sub.join('<br>')+'</small>':''));zz.appendChild(p)})});
+   return s}
+ if(src.classList.contains('chart')){
+   header(z[0],H,40);var b=body(z[0]);
+   qa(src,'.callout').forEach(function(c){b.appendChild(el('p','callout',c.innerHTML))});
+   qa(src,'.row-label').forEach(function(r){var d=el('p','rl','<i></i><span>'+r.innerHTML+'</span>');b.appendChild(d)});
+   var cn=q(src,'.chart-note');if(cn)b.appendChild(el('p','note2',cn.innerHTML));
+   var svg=q(src,'svg');if(svg){
+     var W=1664,Hh=450,sc=Math.min(2400/W,500/Hh),w=W*sc,hgt=Hh*sc,box=el('div','chartbox');
+     var left=2560-w/2-1280, top=70; box.style.left=left+'px';box.style.top=top+'px';box.style.width=w+'px';box.style.height=(hgt+60)+'px';
+     var sv=svg.cloneNode(true);sv.setAttribute('width',w);sv.setAttribute('height',hgt);sv.style.cssText='position:absolute;left:0;top:0';box.appendChild(sv);
+     qa(src,'.axis').forEach(function(a){var L=parseFloat(a.style.left)+50-128,x=L*sc,abs=1280+left+x;if(Math.abs(abs-2560)<80||Math.abs(abs-1280)<80||abs>3800)return;var p=el('p','ax',a.innerHTML);p.style.left=x+'px';p.style.top=(hgt+12)+'px';box.appendChild(p)});
+     z[1].style.overflow='visible';z[1].appendChild(box)}
+   tag(z[2]);z[2].style.zIndex=4;return s}
+ if(q(src,'.split')){
+   header(z[0],H,40);var mb=el('div','mini');z[0].appendChild(mb);var mc=q(src,'.minichart');
+   if(mc){var c=mc.cloneNode(true);mb.appendChild(c);requestAnimationFrame(function(){});var k=Math.min(1180/760,470/660);c.style.transform='scale('+k+')'}
+   var ks=qa(src,'.kpi');var half=Math.ceil(ks.length/2);
+   [z[1],z[2]].forEach(function(zz,i){if(i===1)tag(zz);else header(zz,'');var bb=body(zz);ks.slice(i*half,(i+1)*half).forEach(function(k){bb.appendChild(k.cloneNode(true))})});
+   if(srcLine){z[0].appendChild(el('p','src',srcLine.innerHTML))}
+   return s}
+ if(q(src,'.steps')){
+   var st=qa(src,'.step'),per=Math.ceil(st.length/3);
+   z.forEach(function(zz,i){if(i===0)header(zz,H);else if(i===2)tag(zz);else header(zz,'');var bb=body(zz);st.slice(i*per,(i+1)*per).forEach(function(x){var d=el('div','step');d.appendChild(el('p','when',q(x,'.when').innerHTML));d.appendChild(el('p','what',q(x,'.what').innerHTML));bb.appendChild(d)})});
+   return s}
+ var cards=qa(src,'.card'),pts=qa(src,'.point');
+ if(cards.length===2||cards.length===1){
+   z[0].style.justifyContent='center';z[0].appendChild(el('p','big',H));if(srcLine)z[0].appendChild(el('p','src',srcLine.innerHTML));
+   var zs=cards.length===2?[z[1],z[2]]:[z[1]];
+   cards.forEach(function(c,i){var zz=zs[i];if(zz===z[2])tag(zz);else header(zz,'');body(zz).appendChild(c.cloneNode(true))});
+   return s}
+ if(cards.length){
+   var per2=Math.ceil(cards.length/3);
+   z.forEach(function(zz,i){if(i===0)header(zz,H);else if(i===2)tag(zz);else header(zz,'');var bb=body(zz);cards.slice(i*per2,(i+1)*per2).forEach(function(c){bb.appendChild(c.cloneNode(true))})});
+   if(srcLine)z[2].appendChild(el('p','src',srcLine.innerHTML));
+   return s}
+ // fallback: title + text
+ z[0].appendChild(el('p','big',H));var rest=qa(src,'p').map(function(p){return p.innerHTML});z[1].appendChild(el('p','note',rest.join('<br>')));return s}
+var S=SRC.map(build);var bar=document.getElementById('bar');S.forEach(function(s){stage.insertBefore(s,bar)});
+// fit: top-aligned by default (?center=1 to center vertically)
+var center=/[?&]center=1/.test(location.search);
+function fit(){var de=document.documentElement,W=de.clientWidth||window.innerWidth,H=de.clientHeight||window.innerHeight,sx,sy;if(/[?&]fit=keep/.test(location.search)){sx=sy=Math.min(W/3840,H/720)}else{sx=W/3840;sy=H/3/720}stage.style.left='0';stage.style.top='0';stage.style.transform='scale('+sx+','+sy+')';stage.style.webkitTransform='scale('+sx+','+sy+')'}
+addEventListener('resize',fit);fit();
+var i=0,auto=!/[?&]auto=0/.test(location.search),timer=null,t0=0,dur=0,raf=null;
+function sched(){clearTimeout(timer);cancelAnimationFrame(raf);bar.style.width='0';if(!auto)return;dur=+S[i].dataset.t;t0=Date.now();(function pr(){var p=Math.min(1,(Date.now()-t0)/dur);bar.style.width=p*100+'%';if(p<1)raf=requestAnimationFrame(pr)})();timer=setTimeout(function(){show(i+1)},dur)}
+function show(n){i=(n+S.length)%S.length;S.forEach(function(s,k){s.classList.toggle('on',k===i)});sched()}
+var ab=document.getElementById('auto');
+function setAuto(v){auto=v;ab.textContent='自動送り：'+(v?'ON':'OFF');sched()}
+ab.onclick=function(){setAuto(!auto)};document.getElementById('prev').onclick=function(){show(i-1)};document.getElementById('next').onclick=function(){show(i+1)};
+document.getElementById('fs').onclick=function(){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};
+addEventListener('keydown',function(e){if(e.key==='ArrowRight'||e.key===' ')show(i+1);else if(e.key==='ArrowLeft')show(i-1);else if(e.key==='p'||e.key==='P')setAuto(!auto)});
+var idle;function wake(){document.body.classList.remove('idle');clearTimeout(idle);idle=setTimeout(function(){document.body.classList.add('idle')},2500)}addEventListener('mousemove',wake);wake();
+show(0);
+// stale banner
+var sb=document.getElementById('stale');
+function chk(){try{var d=new Date(),t=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');var m=CONTENT_DATE.split('-');sb.textContent='この資料は'+(+m[1])+'月'+(+m[2])+'日分です。本日分は更新待ちです。';sb.style.display=t>CONTENT_DATE?'block':'none'}catch(e){}}chk();setInterval(chk,60000);
+})();
+</script></body></html>
