@@ -4,4 +4,5 @@
 - `weather/` 天気：`weather/data.json` を書き換えて `python3 weather/build.py`（毎晩の自動更新で実行）
 - `phrase/` 今日の接客ワード：`phrase/pool.json` の14日分をページ側で日替わり表示。追加は pool.json に足して `python3 phrase/build.py`
 - `health/` は依頼があったときに差し替え
+- 警告帯：1画面用の window.WX_ALERT を info3/build.py が alert.json に書き出し、各ページが読む（tools/alert.py）
 - 共通部品は `tools/`（template.html・mk.py・theme.py）。見え方は tools/theme.py のページ名ごとの設定
