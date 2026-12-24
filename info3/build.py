@@ -15,6 +15,9 @@ if gone and keep:
     q,r=divmod(gone,len(keep))
     keep=[re.sub(r'data-sec="(\d+)"',lambda m,k=k:'data-sec="%d"'%(int(m.group(1))+q+(1 if k<r else 0)),x,count=1) for k,x in enumerate(keep)]
 body='\n'.join(keep).replace('GO配車データ／','').replace('GO配車データ・','')
+sys.path.insert(0,os.path.join(os.path.dirname(here),'tools'))
+import wxicon
+body=wxicon.add(body)  # 天気スライドにアイコン
 total=sum(int(x) for x in re.findall(r'data-sec="(\d+)"',body))
 date=re.search(r"CONTENT_DATE='(\d{4}-\d{2}-\d{2})'",s).group(1)
 t=open(os.path.join(here,'template.html'),encoding='utf-8').read().replace('%%SLIDES%%',body).replace('%%DATE%%',date)
