@@ -1,0 +1,28 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow,noarchive">
+<script>var M=/[?&]m=B/.test(location.search)?'B':'A';document.write('<meta name="viewport" content="'+(M==='B'?'width=3840':'width=device-width,initial-scale=1')+'">')</script>
+<title>文字の見え方テスト（CastSign用）</title>
+<style>
+/* 文字のぼやけの原因を見分けるページ。同じ文字を3通りの描き方で上段3面に出し、15秒ごとにA・Bを切り替える */
+html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:'Yu Gothic UI','Noto Sans JP','Noto Sans CJK JP',sans-serif}
+.h{position:absolute;top:0;overflow:hidden;background:#F7F6F1}
+.p{position:absolute;left:0;top:0;width:1280px;height:720px;box-sizing:border-box;padding:40px 60px;color:#14213D;background:#F7F6F1;-webkit-transform-origin:0 0;transform-origin:0 0}
+.p b{display:block;font-size:110px;line-height:130px;color:#C75B12}
+.p p{margin:0;font-weight:bold;white-space:nowrap}
+canvas{position:absolute;left:0;top:0}
+</style></head><body><script>
+var T=[['天気と需要：曇り',58,88],['降水確率 60%　最高6℃',40,68],['積雪や凍結のおそれ。駅・空港に注目',31,54],['細かい文字：鷽替え・鬼すべ・筥崎宮・警報',26,46]];
+var de=document.documentElement,i,j,W,H;
+function info(){return '内側 '+window.innerWidth+'×'+window.innerHeight+' / 枠 '+de.clientWidth+'×'+de.clientHeight+' / 倍率 '+(window.devicePixelRatio||1)+' / 画面 '+screen.width+'×'+screen.height}
+function html(n){var s='<b>'+n+M+'</b>';for(j=0;j<T.length;j++)s+='<p style="font-size:'+T[j][1]+'px;line-height:'+T[j][2]+'px">'+T[j][0]+'</p>';return s+'<p style="font-size:22px;line-height:60px">'+info()+'</p>'}
+function draw(){document.body.innerHTML='';W=de.clientWidth;H=de.clientHeight;
+ for(i=0;i<3;i++){var h=document.createElement('div');h.className='h';h.style.left=(i*W/3)+'px';h.style.width=(W/3)+'px';h.style.height=(H/3)+'px';
+  if(i<2){var p=document.createElement('div');p.className='p';p.innerHTML=html(i+1);
+   if(i===0){var t='scale('+W/3840+','+H/2160+')';p.style.webkitTransform=t;p.style.transform=t}else p.style.zoom=W/3840;h.appendChild(p)}
+  else{var c=document.createElement('canvas');c.width=2560;c.height=1440;c.style.width=(W/3)+'px';c.style.height=(H/3)+'px';var x=c.getContext('2d');x.scale(2,2);x.fillStyle='#F7F6F1';x.fillRect(0,0,1280,720);var F="px 'Yu Gothic UI','Noto Sans JP','Noto Sans CJK JP',sans-serif",y=145;
+   x.fillStyle='#C75B12';x.font='bold 110'+F;x.fillText('3'+M,60,y);x.fillStyle='#14213D';y=170;
+   for(j=0;j<T.length;j++){y+=T[j][2];x.font='bold '+T[j][1]+F;x.fillText(T[j][0],60,y-T[j][2]*.25)}
+   x.font='bold 22'+F;x.fillText(info(),60,y+38);h.appendChild(c)}
+  document.body.appendChild(h)}}
+draw();window.addEventListener('resize',draw);window.addEventListener('load',draw);
+if(!/[?&]hold=1/.test(location.search))setTimeout(function(){location.replace(location.pathname+'?m='+(M==='A'?'B':'A'))},15000);
+</script></body></html>
